@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>L-VVV2 GOD FIX 4.3</title>
+    <style>
+        /* === THEME: GOD FIX 4.3 === */
+        :root {
+            --v-red: #ff0055;
+            --v-blue: #00f2ff;
+            --v-gold: #ffd700;
+            --v-bg: #050508;
+            --v-card: #141418;
+            --v-input: #1e1e24;
+            --text: #ffffff;
+            --safe-b: env(safe-area-inset-bottom);
+        }
+        * { box-sizing: border-box; touch-action: manipulation; -webkit-tap-highlight-color: transparent; font-family: "Helvetica Neue", Arial, sans-serif; }
+        
+        body {
+            background-color: var(--v-bg);
+            background-image: 
+                linear-gradient(rgba(255,215,0,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,215,0,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--text);
+            margin: 0;
+            padding: env(safe-area-inset-top) 10px calc(90px + var(--safe-b)) 10px;
+            display: flex; justify-content: center;
+            min-height: 100vh;
+        }
+        .container { width: 100%; max-width: 480px; padding-bottom: 40px; }
+
+        /* === HEADER === */
+        header { text-align: center; margin-bottom: 15px; }
+        h1 {
+            font-size: 2rem; font-weight: 900; font-style: italic; margin: 0;
+            background: linear-gradient(to right, #fff, var(--v-blue), var(--v-red), var(--v-gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255,215,0,0.3); letter-spacing: -2px;
+        }
+        .bal-badge {
+            font-size: 0.8rem; background: #111; color: #aaa; border: 1px solid #444;
+            padding: 4px 15px; border-radius: 20px; display: inline-block; margin-top: 5px;
+        }
+
+        /* === TABS === */
+        .mac-tabs { 
+            display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; 
+            background: rgba(255,255,255,0.05); padding: 5px; border-radius: 30px;
+            width: fit-content; margin-left: auto; margin-right: auto;
+        }
+        .m-btn {
+            background: transparent; color: #666; border: none; padding: 8px 24px;
+            font-size: 0.85rem; font-weight: bold; cursor: pointer; transition: 0.3s; border-radius: 20px;
+        }
+        .m-btn.active { color: #000; background: var(--v-gold); box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+
+        /* === NAV BAR === */
+        .nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(8,8,12,0.98); backdrop-filter: blur(10px);
+            border-top: 1px solid #333; 
+            display: grid; grid-template-columns: repeat(5,1fr);
+            padding: 8px 0 calc(10px + var(--safe-b)); z-index: 999;
+        }
+        .nav-btn {
+            background: none; border: none; color: #666; font-size: 0.55rem; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+        }
+        .nav-btn.active { color: var(--v-blue); }
+        .nav-btn span { font-size: 1.4rem; transition: 0.2s; }
+        .nav-btn.active span { transform: translateY(-3px); filter: drop-shadow(0 0 5px var(--v-blue)); }
+
+        /* === TAB CONTENT === */
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* === CARD === */
+        .card {
+            background: var(--v-card); border: 1px solid #333; border-radius: 12px;
+            padding: 15px; margin-bottom: 15px; position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .head { 
+            font-size: 0.9rem; font-weight: 800; color:#fff; margin-bottom: 12px; 
+            display:flex; justify-content:space-between; align-items:center;
+            border-bottom: 1px solid #333; padding-bottom: 8px;
+        }
+        .guide-btn { background:none; border:none; color:#888; font-size:0.75rem; cursor:pointer; text-decoration:underline; }
+
+        /* === FORMS === */
+        .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        label { display: block; font-size: 0.7rem; color: #888; margin-bottom: 5px; font-weight:bold; }
+        input, select, textarea {
+            width: 100%; padding: 14px; background: var(--v-input); border: 1px solid #444;
+            color: #fff; font-size: 1.1rem; font-weight: bold; text-align: center; 
+            outline: none; transition: 0.2s; border-radius: 6px; appearance: none;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--v-blue); box-shadow: 0 0 8px rgba(0,242,255,0.2); }
+        .g-label { display: flex; justify-content: space-between; align-items: center; }
+        .speed-tag { font-size: 0.65rem; color: var(--v-blue); background: rgba(0,242,255,0.1); padding: 2px 6px; border-radius: 4px; float: right; }
+
+        /* === BUTTONS === */
+        .btn {
+            width: 100%; padding: 16px; border: none; font-size: 1.1rem; border-radius: 8px;
+            font-weight: 900; cursor: pointer; color: #fff; margin-top: 10px; letter-spacing: 1px;
+            transition: 0.2s; position: relative; overflow: hidden;
+        }
+        .btn-main { background: linear-gradient(135deg, var(--v-red), #900); box-shadow: 0 4px 15px rgba(255,0,64,0.4); }
+        .btn-sub { background: #222; border: 1px solid #444; color: #ccc; font-size: 0.8rem; padding: 12px; }
+        .btn:active { transform: scale(0.98); opacity: 0.9; }
+        
+        .quick-row { display: flex; gap: 5px; margin-top: 5px; }
+        .q-btn {
+            flex: 1; padding: 10px; background: #222; border: 1px solid #444; color: var(--v-blue);
+            font-size: 0.8rem; border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .q-btn:active { background: #333; }
+
+        /* === RESULT BOX === */
+        #res-area { display:none; background:#000; border:2px solid var(--v-red); padding:20px; border-radius:12px; margin-top:20px; box-shadow:0 0 40px rgba(255,0,64,0.3); }
+        .rank { font-size:3.5rem; font-weight:900; font-style:italic; text-shadow:0 0 20px currentColor; margin:10px 0; line-height: 1; }
+        .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; text-align: left; }
+        .res-cell { background: #1a1a1d; padding: 10px; border-radius: 6px; }
+        .res-lbl { font-size: 0.65rem; color: #888; display: block; }
+        .res-val { font-size: 0.95rem; font-weight: bold; color: #fff; }
+
+        /* === DIFF METER === */
+        .diff-container { background: #111; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #333; }
+        .meter-box { height: 8px; background: #222; margin-top: 8px; position: relative; overflow: hidden; border-radius: 4px; }
+        .meter-bar { height: 100%; width: 50%; background: #666; position: absolute; left: 0; transition: 0.5s; }
+        .meter-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #fff; z-index: 2; }
+
+        /* === CHECKER BUTTONS === */
+        .check-grid { display: flex; flex-direction: column; gap: 10px; }
+        .check-btn {
+            background: #1a1a1e; border: 1px solid #333; padding: 15px; border-radius: 8px;
+            font-size: 0.9rem; color: #ccc; text-align: left; cursor: pointer; transition: 0.2s;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .check-btn.god-active { border-color: var(--v-gold); background: rgba(255, 215, 0, 0.15); color: #fff; font-weight: bold; box-shadow: 0 0 15px rgba(255, 215, 0, 0.3); }
+        .check-btn.quit-active { border-color: var(--v-blue); background: rgba(0, 242, 255, 0.15); color: #fff; font-weight: bold; box-shadow: 0 0 15px rgba(0, 242, 255, 0.3); }
+        .check-icon { width: 22px; height: 22px; border: 2px solid #555; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+        .check-btn.god-active .check-icon { border-color: var(--v-gold); background: var(--v-gold); color: #000; }
+        .check-btn.quit-active .check-icon { border-color: var(--v-blue); background: var(--v-blue); color: #000; }
+        #quit-res { margin-top: 15px; padding: 15px; text-align: center; border-radius: 8px; font-weight: 900; font-size: 1.2rem; color: #555; background: #222; transition: 0.3s; }
+
+        /* === COUNTERS & RADAR === */
+        .cnt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+        .cnt-btn { background: #1a1a1e; border: 1px solid #333; padding: 15px 5px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; position: relative; cursor: pointer; }
+        .cnt-btn:active { background: #333; }
+        .cnt-num { font-size: 1.6rem; font-weight: bold; color: #fff; }
+        .cnt-lbl { font-size: 0.6rem; color: #888; }
+        .tag { position: absolute; top: -5px; right: -5px; background: #333; font-size: 0.6rem; padding: 2px 5px; color: #fff; border-radius: 4px; border:1px solid #555; }
+        .radar-box { position: relative; height: 30px; background: #111; border-radius: 4px; overflow: hidden; border: 1px solid #333; margin-bottom: 5px; }
+        .z-200 { position: absolute; left: 13%; width: 7%; height: 100%; background: rgba(0,242,255,0.3); }
+        .z-400 { position: absolute; left: 26%; width: 7%; height: 100%; background: rgba(255,0,64,0.3); }
+        .z-600 { position: absolute; left: 40%; width: 7%; height: 100%; background: rgba(255,215,0,0.3); }
+        .radar-pin { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 10px #fff; z-index: 10; transition: 0.5s; left: 0; }
+        .radar-axis { display: flex; justify-content: space-between; font-size: 0.6rem; color: #666; margin-bottom: 15px; padding: 0 2px; }
+
+        /* === HALL MONITOR TABLE === */
+        .hall-table { width:100%; font-size:0.8rem; border-collapse:collapse; margin-top:5px; color:#fff; }
+        .hall-table th, .hall-table td { border:1px solid #333; padding:8px; text-align:center; }
+        .hall-table th { background:#222; color:#888; }
+        .hall-row-active { background:rgba(0,242,255,0.1); border-left:3px solid var(--v-blue); }
+
+        /* === TABLE MODAL === */
+        #table-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10002; align-items:center; justify-content:center; flex-direction:column; padding: 20px; }
+        .tbl-card { width:100%; max-width:400px; background:#111; border:1px solid var(--v-blue); padding:15px; border-radius:8px; }
+        table { width:100%; border-collapse:collapse; font-size:0.75rem; color:#ccc; margin-top:10px; }
+        th, td { border:1px solid #333; padding:8px; text-align:center; }
+        th { background:#222; color:var(--v-blue); }
+        .zone-o { color:var(--v-gold); font-weight:bold; }
+
+        /* === SNS MODAL === */
+        #sns-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10001; align-items:center; justify-content:center; flex-direction:column; }
+        .sns-card { width:300px; padding:30px 20px; background:linear-gradient(135deg,#050507,#1a0a0c); border:2px solid var(--v-red); text-align:center; border-radius:16px; box-shadow:0 0 50px rgba(255,0,64,0.3); }
+        .sns-close { margin-top:20px; background:none; border:1px solid #fff; color:#fff; padding:8px 20px; cursor:pointer; border-radius:20px; }
+
+        /* === LOCK SCREEN (CSS) === */
+        #lock-screen { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,5,8,1); z-index: 100000; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+        .lock-box { width: 100%; max-width: 300px; text-align: center; }
+        .lock-title { font-size: 2rem; font-weight:900; color:var(--v-gold); margin-bottom:20px; }
+        .lock-input { width: 100%; padding: 15px; background: #111; border: 1px solid var(--v-gold); color: #fff; font-size: 1.2rem; text-align: center; border-radius: 8px; margin-bottom: 20px; }
+        .lock-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--v-gold), #b8860b); color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 1rem; border-radius: 8px; }
+        .lock-note { font-size: 0.7rem; color: #666; margin-top: 20px; }
+
+        /* === GUIDE ACCORDION === */
+        details { background:#1a1a1e; border:1px solid #333; border-radius:6px; margin-bottom:10px; padding:10px; }
+        summary { font-weight:bold; color:var(--v-blue); cursor:pointer; outline:none; }
+        .guide-txt { font-size:0.8rem; color:#ccc; margin-top:10px; line-height:1.6; }
+        .guide-hl { color:var(--v-gold); font-weight:bold; }
+
+    </style>
+</head>
+<body>
+
+<div id="lock-screen">
+    <div class="lock-box">
+        <div class="lock-title">MASTER TOOL</div>
+        <input type="text" id="pass-input" class="lock-input" placeholder="PASSWORD">
+        <button class="lock-btn" onclick="unlock()">ACCESS</button>
+        <div class="lock-note">
+            <b>【免責事項】</b><br>
+            本ツールは解析情報に基づく支援アプリですが、勝敗を保証するものではありません。実戦での判断は自己責任で行ってください。
+        </div>
+    </div>
+</div>
+
+<div id="table-modal">
+    <div class="tbl-card">
+        <h3 style="color:#fff; margin:0; border-bottom:1px solid #333; padding-bottom:10px;">📊 モード別ゾーン期待度</h3>
+        <table>
+            <tr><th>Pt</th><th>通常A</th><th>通常B</th><th>通常C</th></tr>
+            <tr><td>100</td><td>-</td><td>-</td><td>○</td></tr>
+            <tr><td>200</td><td>○</td><td>○</td><td><span class="zone-o">◎</span></td></tr>
+            <tr><td>300</td><td>-</td><td>○</td><td>-</td></tr>
+            <tr><td>400</td><td><span class="zone-o">◎</span></td><td><span class="zone-o">◎</span></td><td>○</td></tr>
+            <tr><td>500</td><td>-</td><td>○</td><td>-</td></tr>
+            <tr><td>600</td><td><span class="zone-o">◎</span></td><td>○</td><td>-</td></tr>
+            <tr><td>天井</td><td>1000G</td><td>3周期</td><td>-</td></tr>
+        </table>
+        <div style="font-size:0.7rem; color:#aaa; margin-top:10px;">※リセット時は天井短縮(1000G/3周期)の可能性大。</div>
+        <button class="btn-sub" style="width:100%; margin-top:15px;" onclick="document.getElementById('table-modal').style.display='none'">閉じる</button>
+    </div>
+</div>
+
+<div id="sns-modal">
+    <div class="sns-card">
+        <div style="color:var(--v-blue); font-size:0.7rem; letter-spacing:3px;">ANALYSIS RESULT</div>
+        <h2 style="margin:5px 0; font-style:italic; font-size:1.8rem; color:#fff;">REVOLUTION</h2>
+        <div style="font-size:0.8rem; color:#888; margin-top:15px;">JUDGE RANK</div>
+        <div id="sns-rank-disp" style="font-size:5rem; font-weight:900; line-height:1; color:var(--v-gold);">S</div>
+        <div id="sns-msg-disp" style="color:#aaa; font-size:0.8rem;">--</div>
+        <div style="background:#111; padding:10px; border:1px solid #333; margin-top:15px;">
+            <div style="font-size:0.6rem; color:#888;">ACTION</div>
+            <div id="sns-act-disp" style="font-weight:bold; color:#fff; font-size:1rem;">--</div>
+        </div>
+        <div style="font-size:0.6rem; color:#444; margin-top:10px;">L-VVV2 MASTER TOOL</div>
+    </div>
+    <button class="sns-close" onclick="closeSns()">CLOSE</button>
+</div>
+
+<div class="container">
+    <header>
+        <h1>L-VVV 2</h1>
+        <span class="bal-badge" id="total-bal">TOTAL: ±0枚</span>
+    </header>
+
+    <div class="mac-tabs">
+        <button class="m-btn active" onclick="setMac(1)">台 1</button>
+        <button class="m-btn" onclick="setMac(2)">台 2</button>
+        <button class="m-btn" onclick="setMac(3)">台 3</button>
+    </div>
+
+    <div id="t-judge" class="tab-content active">
+        <div class="diff-container">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:bold; color:#fff;">
+                <span>📈 切断ライン予報</span>
+                <span id="diff-status" style="color:var(--v-blue);">計算中...</span>
+            </div>
+            <div class="meter-box">
+                <div class="meter-center"></div>
+                <div id="d-bar" class="meter-bar"></div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:5px;">
+                <input type="number" id="prev_diff" placeholder="前回差枚" inputmode="numeric" oninput="calcDiff(true)" style="padding:8px; font-size:0.8rem; flex:1;">
+                <input type="number" id="now_inv" placeholder="投資" inputmode="numeric" oninput="calcDiff(true)" style="padding:8px; font-size:0.8rem; flex:1;">
+                <input type="number" id="now_rec" placeholder="回収" inputmode="numeric" oninput="calcDiff(true)" style="padding:8px; font-size:0.8rem; flex:1;">
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="head">
+                <span>⚡ 狙い目判定</span>
+                <button class="guide-btn" onclick="document.getElementById('table-modal').style.display='flex'">📊 モード表</button>
+            </div>
+
+            <div class="radar-box">
+                <div class="z-200"></div><div class="z-400"></div><div class="z-600"></div>
+                <div id="radar-pin" class="radar-pin"></div>
+            </div>
+            <div class="radar-axis"><span>0G</span><span>750G</span><span>1500G</span></div>
+
+            <div class="f-grid">
+                <div>
+                    <label>状態</label>
+                    <select id="st" onchange="judge(false)">
+                        <option value="normal">通常 (AT後)</option>
+                        <option value="reset">リセット</option>
+                        <option value="cz_thru">CZスルー中</option>
+                    </select>
+                </div>
+                <div>
+                    <label>スルー回数</label>
+                    <select id="thru" onchange="judge(false)">
+                        <option value="0">0 (液晶1)</option>
+                        <option value="1">1 (液晶2)</option>
+                        <option value="2">2 (液晶3)</option>
+                        <option value="3">3 (液晶4)</option>
+                        <option value="4">4 (液晶5)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="f-grid">
+                <div>
+                    <label class="g-label">データ機 G数</label>
+                    <input type="number" id="g_real" inputmode="numeric" placeholder="0" oninput="judge(false)">
+                    <div class="quick-row">
+                        <button class="q-btn" onclick="addG('g_real', 10)">+10</button>
+                        <button class="q-btn" onclick="addG('g_real', 50)">+50</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="g-label">液晶 G数 <span id="speed-tag" class="speed-tag">x1.0</span></label>
+                    <input type="number" id="g_lcd" inputmode="numeric" placeholder="0" oninput="judge(false)">
+                    <div class="quick-row">
+                        <button class="q-btn" onclick="addG('g_lcd', 10)">+10</button>
+                        <button class="q-btn" onclick="addG('g_lcd', 50)">+50</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="f-grid">
+                <div>
+                    <label>周期 / Pt</label>
+                    <div style="display:flex; gap:5px;">
+                        <input type="number" id="cyc" inputmode="numeric" value="1" max="6" oninput="judge(false)">
+                        <input type="number" id="pt" inputmode="numeric" placeholder="Pt" oninput="judge(false)">
+                    </div>
+                </div>
+                <div>
+                    <label>決戦スルー</label>
+                    <select id="kessen" onchange="judge(false)">
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="f-grid">
+                <div style="grid-column: 1 / -1;">
+                    <label>示唆・特殊条件</label>
+                    <select id="sign" onchange="judge(false)">
+                        <option value="none">なし</option>
+                        <option value="unit3">3号機 (3周80%)</option>
+                        <option value="unit5">5号機 (5周濃厚)</option>
+                        <option value="pinot_f">ピノ:火人 (2周濃)</option>
+                        <option value="pinot_b">ピノ:火遊 (B以上)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-main" id="btn-judge-main" onclick="judge(true)">JUDGE START</button>
+        </div>
+
+        <div id="res-area">
+            <div class="res-lbl">JUDGEMENT</div>
+            <div id="r-rank" class="rank">--</div>
+            <div id="r-msg" style="color:#aaa; font-size:0.8rem; margin-bottom:10px;">--</div>
+            <div class="res-grid">
+                <div class="res-cell">
+                    <span class="res-lbl">G数天井 (液晶)</span>
+                    <div id="r-ceil-g" class="res-val">--</div>
+                </div>
+                <div class="res-cell">
+                    <span class="res-lbl">周期天井</span>
+                    <div id="r-ceil-c" class="res-val">--</div>
+                </div>
+                <div class="res-cell" style="grid-column:1/-1;">
+                    <span class="res-lbl">推奨アクション</span>
+                    <div id="r-act" class="res-val" style="color:var(--v-blue);">--</div>
+                </div>
+            </div>
+            <button class="btn btn-sub" onclick="openSnsCard()" style="margin-top:15px; width:100%;">📷 結果をカード表示</button>
+        </div>
+        
+        <div class="card" style="margin-top:15px;">
+            <div class="head">📝 台メモ</div>
+            <textarea id="mac-memo" style="width:100%; background:#1a1a1e; border:1px solid #333; color:#ccc; border-radius:6px; padding:10px;" placeholder="ミミズ疑い、前兆発生Gなど" oninput="saveMemo()"></textarea>
+        </div>
+    </div>
+
+    <div id="t-quit" class="tab-content">
+        <div class="card" style="border-top: 3px solid #0f0;">
+            <div class="head"><span>🚪 ヤメ時チェッカー</span></div>
+            <div style="font-size:0.7rem; color:#aaa; margin-bottom:15px;">AT・ボナ終了後、全項目をチェック</div>
+
+            <div class="check-grid">
+                <div class="check-btn" id="q1-btn" onclick="toggleQ('q1')">
+                    <span>1. 引き戻し区間(66G+α)を抜けましたか？</span>
+                    <div class="check-icon" id="icon-q1"></div>
+                </div>
+                <div class="check-btn" id="q2-btn" onclick="toggleQ('q2')">
+                    <span>2. サブ液晶の枠色は「白(デフォルト)」ですか？</span>
+                    <div class="check-icon" id="icon-q2"></div>
+                </div>
+                <div class="check-btn" id="q3-btn" onclick="toggleQ('q3')">
+                    <span>3. 終了画面・ボイスで「高モード示唆」は無し？</span>
+                    <div class="check-icon" id="icon-q3"></div>
+                </div>
+            </div>
+            
+            <div class="f-grid" style="margin-top:15px;">
+                <label>終了ボイス (メモ)</label>
+                <select id="end_voice" style="grid-column:1/-1;" onchange="checkQuit()">
+                    <option value="none">選択してください</option>
+                    <option value="def">デフォルト (白)</option>
+                    <option value="odd">奇数示唆 (青)</option>
+                    <option value="even">偶数示唆 (黄)</option>
+                    <option value="high">高設定示唆 (赤)</option>
+                </select>
+            </div>
+
+            <div id="quit-res">判定待ち...</div>
+        </div>
+    </div>
+
+    <div id="t-set" class="tab-content">
+        <div class="card">
+            <div class="head">
+                <span>👁️ 設定判別</span>
+                <span id="set-ex" style="font-size:0.7rem; color:var(--v-gold);">--</span>
+            </div>
+            <label>CZ・ボナ終了画面</label>
+            <div class="cnt-grid">
+                <button class="cnt-btn" onclick="cnt('pur')">
+                    <span class="tag" style="background:#d500f9;">2↑</span>
+                    <span id="c-pur" class="cnt-num">0</span>
+                    <span class="cnt-lbl">紫</span>
+                </button>
+                <button class="cnt-btn" onclick="cnt('sil')">
+                    <span class="tag" style="background:#aaa;">4↑</span>
+                    <span id="c-sil" class="cnt-num">0</span>
+                    <span class="cnt-lbl">銀</span>
+                </button>
+                <button class="cnt-btn" onclick="cnt('gol')">
+                    <span class="tag" style="background:var(--v-gold); color:#000;">6確</span>
+                    <span id="c-gol" class="cnt-num">0</span>
+                    <span class="cnt-lbl">金</span>
+                </button>
+            </div>
+            <label>ATラウンド画面・その他</label>
+            <div class="cnt-grid">
+                <button class="cnt-btn" onclick="cnt('leak')">
+                    <span class="tag" style="background:var(--v-red);">強</span>
+                    <span id="c-leak" class="cnt-num">0</span>
+                    <span class="cnt-lbl">ルーン漏</span>
+                </button>
+                <button class="cnt-btn" onclick="cnt('lie')">
+                    <span class="tag" style="background:var(--v-gold); color:#000;">6確</span>
+                    <span id="c-lie" class="cnt-num">0</span>
+                    <span class="cnt-lbl">リーゼロ</span>
+                </button>
+                <button class="cnt-btn" onclick="cnt('mag4')">
+                    <span class="tag" style="background:var(--v-blue); color:#000;">天+高</span>
+                    <span id="c-mag4" class="cnt-num">0</span>
+                    <span class="cnt-lbl">マギ4個</span>
+                </button>
+            </div>
+            <button class="btn btn-sub" style="width:100%;" onclick="resetCnt()">RESET COUNTER</button>
+        </div>
+    </div>
+
+    <div id="t-tool" class="tab-content">
+        
+        <div class="card" style="border-color:var(--v-gold); box-shadow:0 0 15px rgba(255,215,0,0.2);">
+            <div class="head"><span style="color:var(--v-gold);">👼 GOD (ミラクル) 判別</span></div>
+            <div style="font-size:0.75rem; color:#aaa; margin-bottom:10px;">該当する挙動をタップ</div>
+            
+            <div class="check-grid">
+                <div class="check-btn" id="god1" onclick="toggleGod(1)">
+                    <span>7セット目に継続した</span>
+                    <div class="check-icon" id="icon-god1"></div>
+                </div>
+                <div class="check-btn" id="god2" onclick="toggleGod(2)">
+                    <span>ドライブ非発生で継続 (10-14連)</span>
+                    <div class="check-icon" id="icon-god2"></div>
+                </div>
+                <div class="check-btn" id="god3" onclick="toggleGod(3)">
+                    <span>ラウンド開始画面が「リーゼロッテ」</span>
+                    <div class="check-icon" id="icon-god3"></div>
+                </div>
+            </div>
+            
+            <div id="god-res" style="text-align:center; margin-top:20px; font-weight:bold; color:#666; font-size:1.1rem;">
+                判定: 通常の可能性大
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="head"><span>🔎 HALL MONITOR (全台比較)</span></div>
+            <table class="hall-table" id="hall-monitor">
+                <thead><tr><th>台</th><th>G数</th><th>Rank</th><th>差枚</th></tr></thead>
+                <tbody id="hall-monitor-body">
+                    </tbody>
+            </table>
+            <div style="font-size:0.65rem; color:#666; margin-top:5px; text-align:right;">※並行稼働時の比較用</div>
+        </div>
+
+        <div class="card">
+            <div class="head"><span>📊 DATA ANALYZER</span></div>
+            <div class="f-grid">
+                <div><label>通常G数</label><input type="number" id="anl-g" inputmode="numeric" placeholder="0" oninput="calcAnl()"></div>
+                <div><label>CZ回数</label><input type="number" id="anl-cz" inputmode="numeric" placeholder="0" oninput="calcAnl()"></div>
+            </div>
+            <div class="f-grid">
+                <div><label>AT初当り</label><input type="number" id="anl-at" inputmode="numeric" placeholder="0" oninput="calcAnl()"></div>
+            </div>
+            <div style="background:#111; padding:10px; border-radius:6px; border:1px solid #333; font-size:0.8rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>CZ確率 (1/250目安)</span><span id="res-cz-prob" style="font-weight:bold;">--</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>AT確率 (1/400目安)</span><span id="res-at-prob" style="font-weight:bold;">--</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="head">🧬 ミミズ診断</div>
+            <label>履歴 (左=古)</label>
+            <div style="display:flex; gap:2px; margin-bottom:10px; height:30px;" id="mmz-hist"></div>
+            <div class="f-grid">
+                <button class="btn btn-main" style="margin-top:0; padding:10px; font-size:0.8rem;" onclick="addMmz(1)">RUSH (突破)</button>
+                <button class="btn btn-sub" style="margin-top:0; padding:10px; font-size:0.8rem;" onclick="addMmz(0)">単発 (失敗)</button>
+            </div>
+            <div id="mmz-res" style="text-align:center; font-weight:bold; color:var(--v-red); margin:10px 0;">--</div>
+        </div>
+    </div>
+
+    <div id="t-menu" class="tab-content">
+        <div class="card">
+            <div class="head" style="color:#fff;">📖 使い方 & ガイド</div>
+            
+            <details>
+                <summary>1. 判定ツール (JUDGE)</summary>
+                <div class="guide-txt">
+                    現在の<span class="guide-hl">液晶G数・周期・スルー回数</span>を入力して「JUDGE START」を押してください。<br>
+                    <strong>2つのG数:</strong> データ機と液晶G数を両方入力すると、加速倍率が表示されます。<br>
+                    <strong>切断予報:</strong> 差枚+2000枚で有利区間切断(ハラキリ高確)を狙うための機能です。
+                </div>
+            </details>
+
+            <details>
+                <summary>2. ヤメ時チェッカー</summary>
+                <div class="guide-txt">
+                    ATやボーナス終了後、3つの質問にタップして回答してください。<br>
+                    <strong>全てON</strong>になった場合のみ「ヤメ推奨 (GO HOME)」と表示されます。
+                </div>
+            </details>
+
+            <details>
+                <summary>3. 設定判別 (SETTING)</summary>
+                <div class="guide-txt">
+                    終了画面等が出たら該当ボタンをタップしてカウントしてください。<br>
+                    <strong>注意:</strong> 赤枠はデフォルト扱いです。紫以上からカウントしてください。
+                </div>
+            </details>
+
+            <details>
+                <summary>4. 分析・GOD判別 (TOOL)</summary>
+                <div class="guide-txt">
+                    <strong>GOD判別:</strong> ミラクルモード特有の挙動をチェックすると、期待度を表示します。<br>
+                    <strong>HALL MONITOR:</strong> 現在記録している台1〜3の状況を一覧で比較できます。
+                </div>
+            </details>
+
+            <div style="margin:20px 0;">
+                <button class="btn btn-sub" onclick="copyData()" style="width:100%;">📋 現在の台データをコピー</button>
+                <button class="btn" style="background:#300; color:#f55; border:1px solid #f00;" onclick="fullReset()">⚠️ 全データ初期化 (RESET)</button>
+            </div>
+
+            <div style="font-size:0.7rem; color:#888; background:#111; padding:15px; border:1px solid #333; border-radius:8px; line-height:1.6; margin-top:20px;">
+                <span style="color:var(--v-red); font-weight:bold; display:block; margin-bottom:5px;">【免責事項・利用規約】</span>
+                本ツールは個人の実戦支援を目的としており、勝敗を保証するものではありません。
+                解析値の変更やバグにより誤った判定が出る可能性があります。
+                本ツールの利用により生じた損害について、開発者は一切の責任を負いません。
+                投資・遊技の判断は必ずご自身の責任において行ってください。
+            </div>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button class="nav-btn active" onclick="tab('judge')"><span>⚡</span>判定</button>
+        <button class="nav-btn" onclick="tab('quit')"><span>🚪</span>ヤメ時</button>
+        <button class="nav-btn" onclick="tab('set')"><span>👁️</span>設定</button>
+        <button class="nav-btn" onclick="tab('tool')"><span>🛠️</span>ツール</button>
+        <button class="nav-btn" onclick="tab('menu')"><span>📖</span>ガイド</button>
+    </div>
+
+</div>
+
+<script>
+    // === PASSWORD CONFIG ===
+    const PASSWORD = "vvv2026"; 
+
+    // === SYSTEM DATA ===
+    let cur = 1;
+    const def = {
+        st:'normal', g_real:0, g_lcd:0, cyc:1, pt:0, thru:0, sign:'none', kessen:0,
+        prev_diff:0, inv:0, rec:0,
+        cnt: { pur:0, sil:0, gol:0, leak:0, lie:0, mag4:0, drv_b:0, drv_h:0 },
+        mmz: [],
+        quit: { q1:false, q2:false, q3:false, voice:'none' },
+        god: { 1:false, 2:false, 3:false },
+        anl: { g:0, cz:0, at:0 },
+        rank: '--',
+        memo: ""
+    };
+    let DB = { 1:JSON.parse(JSON.stringify(def)), 2:JSON.parse(JSON.stringify(def)), 3:JSON.parse(JSON.stringify(def)) };
+
+    // === INIT ===
+    window.onload = () => {
+        if(localStorage.getItem('vvv2_godfix_v4_3_unlock') !== 'true') {
+            document.getElementById('lock-screen').style.display = 'flex';
+        } else {
+            document.getElementById('lock-screen').style.display = 'none';
+            initApp();
+        }
+    };
+
+    function unlock() {
+        const input = document.querySelector('.lock-input').value;
+        if(input === PASSWORD) {
+            localStorage.setItem('vvv2_godfix_v4_3_unlock', 'true');
+            document.getElementById('lock-screen').style.display = 'none';
+            initApp();
+        } else {
+            alert("パスワードが違います");
+        }
+    }
+
+    function initApp() {
+        const saved = localStorage.getItem('vvv2_godfix_v4_3_db');
+        if(saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                for(let i=1; i<=3; i++) {
+                    if(parsed[i]) {
+                        DB[i] = {...def, ...parsed[i]};
+                        // Deep merge to prevent missing properties
+                        DB[i].cnt = {...def.cnt, ...(parsed[i].cnt||{})};
+                        DB[i].quit = {...def.quit, ...(parsed[i].quit||{})};
+                        DB[i].god = {...def.god, ...(parsed[i].god||{})};
+                        DB[i].anl = {...def.anl, ...(parsed[i].anl||{})};
+                    }
+                }
+            } catch(e) { console.error("Data Error", e); }
+        }
+        render();
+        updateTotalBal();
+    }
+    
+    // SAFE SAVE FUNCTION
+    function save() { 
+        try {
+            localStorage.setItem('vvv2_godfix_v4_3_db', JSON.stringify(DB)); 
+            if(document.getElementById('hall-monitor-body')) {
+                updateHallMonitor();
+            }
+        } catch(e) {
+            console.error("Save failed", e);
+        }
+    }
+
+    // === TABS & NAV ===
+    function setMac(n) { cur=n; document.querySelectorAll('.m-btn').forEach((b,i)=>b.classList.toggle('active', i+1===n)); render(); }
+    function tab(id) { 
+        document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+        document.getElementById('t-'+id).classList.add('active');
+        const btns=document.querySelectorAll('.nav-btn');
+        btns.forEach(b=>b.classList.remove('active'));
+        const map = {judge:0, quit:1, set:2, tool:3, menu:4};
+        btns[map[id]].classList.add('active');
+        if(id === 'tool') updateHallMonitor();
+    }
+    function fullReset() { if(confirm("全データを消去しますか？")) { localStorage.removeItem('vvv2_godfix_v4_3_db'); location.reload(); } }
+
+    // === RENDER ===
+    function render() {
+        const d = DB[cur];
+        document.getElementById('st').value = d.st;
+        document.getElementById('g_real').value = d.g_real || '';
+        document.getElementById('g_lcd').value = d.g_lcd || '';
+        document.getElementById('cyc').value = d.cyc;
+        document.getElementById('pt').value = d.pt || '';
+        document.getElementById('thru').value = d.thru;
+        
+        // SAFE ELEMENT ACCESS FOR SIGN
+        const signEl = document.getElementById('sign');
+        if(signEl) signEl.value = d.sign || 'none';
+
+        document.getElementById('kessen').value = d.kessen;
+        document.getElementById('prev_diff').value = d.prev_diff || '';
+        document.getElementById('now_inv').value = d.inv || '';
+        document.getElementById('now_rec').value = d.rec || '';
+        document.getElementById('mac-memo').value = d.memo || '';
+        
+        let speed = 1.0;
+        if(d.g_real > 0 && d.g_lcd > 0) speed = (d.g_lcd / d.g_real).toFixed(1);
+        document.getElementById('speed-tag').innerText = "x" + speed;
+
+        let radarG = d.g_lcd || d.g_real || 0;
+        const pos = Math.min(100, radarG / 1500 * 100);
+        document.getElementById('radar-pin').style.left = pos + "%";
+
+        Object.keys(d.cnt).forEach(k => {
+            const el = document.getElementById('c-'+k);
+            if(el) el.innerText = d.cnt[k];
+        });
+        
+        document.getElementById('anl-g').value = d.anl.g || '';
+        document.getElementById('anl-cz').value = d.anl.cz || '';
+        document.getElementById('anl-at').value = d.anl.at || '';
+        calcAnl();
+
+        updateQuitBtn('q1', d.quit.q1);
+        updateQuitBtn('q2', d.quit.q2);
+        updateQuitBtn('q3', d.quit.q3);
+        document.getElementById('end_voice').value = d.quit.voice || 'none';
+        checkQuit(true);
+        
+        updateGodBtn(1, d.god[1]);
+        updateGodBtn(2, d.god[2]);
+        updateGodBtn(3, d.god[3]);
+        checkGod();
+
+        renderMmz();
+        calcDiff(false);
+    }
+
+    // === JUDGE LOGIC (SAFE) ===
+    function addG(key, val) {
+        const el = document.getElementById(key);
+        const curVal = parseInt(el.value) || 0;
+        el.value = curVal + val;
+        judge(false);
+    }
+    
+    function getNum(id) {
+        const el = document.getElementById(id);
+        return el ? (parseInt(el.value) || 0) : 0;
+    }
+
+    function judge(scroll = false) {
+        const btn = document.getElementById('btn-judge-main');
+        if(btn) btn.innerText = "判定中...";
+        
+        try {
+            const d = DB[cur];
+            // Save inputs immediately
+            d.st = document.getElementById('st').value;
+            d.g_real = getNum('g_real');
+            d.g_lcd = getNum('g_lcd');
+            
+            // Cycle Limit Check (Max 6)
+            let rawCyc = getNum('cyc') || 1;
+            if (rawCyc > 6) { rawCyc = 6; document.getElementById('cyc').value = 6; }
+            d.cyc = rawCyc;
+
+            d.pt = getNum('pt');
+            d.thru = parseInt(document.getElementById('thru').value) || 0;
+            
+            // SAFE ACCESS FOR SIGN
+            const signEl = document.getElementById('sign');
+            d.sign = signEl ? signEl.value : 'none';
+
+            d.kessen = parseInt(document.getElementById('kessen').value) || 0;
+            
+            let currentG = d.g_lcd > 0 ? d.g_lcd : d.g_real;
+            
+            // Speed & Radar
+            if(d.g_real > 0 && d.g_lcd > 0) {
+                document.getElementById('speed-tag').innerText = "x" + (d.g_lcd / d.g_real).toFixed(1);
+            } else {
+                document.getElementById('speed-tag').innerText = "x1.0";
+            }
+            const pos = Math.min(100, currentG / 1500 * 100);
+            document.getElementById('radar-pin').style.left = pos + "%";
+
+            // === REFINED LOGIC (V4.3) ===
+            let rank="C", msg="様子見", act="待機", col="#777";
+            let maxG=(d.st=='reset')?1000:1500;
+            let maxC=(d.st=='reset')?3:6;
+            if(d.sign=='pinot_b'||d.sign=='pinot_f') maxC=Math.min(maxC,3);
+
+            // SSS Rank
+            if(d.kessen>=3) { rank="SSS"; msg="決戦3スルー"; col="#d500f9"; act="革ボまで"; }
+            else if(d.sign=='unit5'||d.sign=='pinot_f') { rank="SSS"; msg="CZ濃厚"; col="#d500f9"; act="CZまで"; }
+            
+            // S Rank
+            else if(d.thru>=4) { rank="S"; msg="4スルー"; col="var(--v-red)"; act="CZまで"; }
+            else if(d.st=='reset' && d.cyc>=3) { rank="S"; msg="リセ3周目"; col="var(--v-red)"; act="天井まで"; }
+
+            // A Rank
+            else if(d.thru==3) { rank="A"; msg="3スルー"; col="var(--v-blue)"; act="様子見推奨"; }
+            else if(d.st=='reset' && currentG>=250) { rank="A"; msg="リセ天狙い"; col="var(--v-blue)"; act="ボナまで"; }
+            else if(d.st!='reset' && currentG>=700) { rank="A"; msg="天井狙い"; col="var(--v-blue)"; act="ボナまで"; }
+
+            // B Rank
+            else if(d.cyc==3) { rank="B"; msg="3周期(B)狙い"; col="var(--v-gold)"; act="3周まで"; }
+            else if(d.cyc==2 && d.pt>=400) { rank="B"; msg="3周期手前"; col="var(--v-gold)"; act="3周まで"; }
+
+            // Diff Check
+            const diff = (d.rec || 0) - (d.inv || 0) + (d.prev_diff || 0);
+            if(diff>=1500) { rank=(rank=="C")?"B+":"S"; msg+="+切断狙い"; col="var(--v-gold)"; }
+
+            d.rank = rank; 
+
+            // DOM UPDATE FIRST
+            const ra = document.getElementById('res-area');
+            ra.style.display = 'block';
+            ra.style.borderColor = col;
+            document.getElementById('r-rank').innerText = rank;
+            document.getElementById('r-rank').style.color = col;
+            document.getElementById('r-msg').innerText = msg;
+            document.getElementById('r-act').innerText = act;
+            document.getElementById('r-ceil-g').innerText = `あと${Math.max(0,maxG-currentG)}G`;
+            document.getElementById('r-ceil-c').innerText = `あと${Math.max(0,maxC-d.cyc)}周`;
+
+            // SCROLL
+            if(scroll) {
+                setTimeout(() => {
+                    ra.scrollIntoView({behavior: 'smooth', block: 'center'});
+                }, 50);
+            }
+            
+            // SAVE LAST
+            save();
+
+        } catch(e) {
+            console.error("JUDGE ERROR:", e);
+            alert("エラーが発生しました: " + e.message);
+        } finally {
+            if(btn) btn.innerText = "JUDGE START";
+        }
+    }
+
+    // === GOD CHECKER ===
+    function toggleGod(n) {
+        DB[cur].god[n] = !DB[cur].god[n];
+        save();
+        updateGodBtn(n, DB[cur].god[n]);
+        checkGod();
+    }
+    function updateGodBtn(n, isActive) {
+        const btn = document.getElementById('god'+n);
+        const icon = document.getElementById('icon-god'+n);
+        if(isActive) {
+            btn.className = 'check-btn god-active';
+            icon.innerText = '✔';
+        } else {
+            btn.className = 'check-btn';
+            icon.innerText = '';
+        }
+    }
+    function checkGod() {
+        const g = DB[cur].god;
+        const res = document.getElementById('god-res');
+        if(g[1] || g[2] || g[3]) {
+            res.innerText = "ミラクル(GOD) 濃厚！";
+            res.style.color = "var(--v-gold)";
+            res.style.textShadow = "0 0 10px var(--v-gold)";
+        } else {
+            res.innerText = "判定: 通常の可能性大";
+            res.style.color = "#666";
+            res.style.textShadow = "none";
+        }
+    }
+
+    // === QUIT CHECKER ===
+    function toggleQ(id) {
+        DB[cur].quit[id] = !DB[cur].quit[id];
+        save();
+        updateQuitBtn(id, DB[cur].quit[id]);
+        checkQuit(true);
+    }
+    function updateQuitBtn(id, isActive) {
+        const btn = document.getElementById(id+'-btn');
+        const icon = document.getElementById('icon-'+id);
+        if(isActive) {
+            btn.className = 'check-btn quit-active';
+            icon.innerText = '✔';
+        } else {
+            btn.className = 'check-btn';
+            icon.innerText = '';
+        }
+    }
+
+    function checkQuit(skipSave) {
+        const voice = document.getElementById('end_voice').value;
+        if(!skipSave) {
+            DB[cur].quit.voice = voice;
+            save();
+        }
+        
+        const q = DB[cur].quit;
+        const btn = document.getElementById('quit-res');
+
+        if (q.q1 && q.q2 && q.q3 && voice !== 'high' && voice !== 'odd' && voice !== 'even') {
+            btn.innerText = "GO HOME (ヤメ推奨)";
+            btn.style.color = "var(--v-blue)";
+            btn.style.boxShadow = "0 0 15px var(--v-blue)";
+        } else {
+            let reason = "";
+            if(!q.q1) reason="G数不足"; else if(!q.q2) reason="枠色確認"; else if(!q.q3) reason="示唆あり"; else if(voice === 'high') reason="赤ボイス"; else if(voice !== 'none') reason="ボイス有";
+            btn.innerText = `続行推奨 (${reason})`;
+            btn.style.color = "var(--v-red)";
+            btn.style.boxShadow = "0 0 15px var(--v-red)";
+        }
+    }
+
+    // === DIFF & ANALYZER ===
+    function calcDiff(isInput) {
+        const d = DB[cur];
+        d.prev_diff = getNum('prev_diff');
+        d.inv = getNum('now_inv');
+        d.rec = getNum('now_rec');
+        if(isInput) save(); 
+        
+        const diff = d.prev_diff + (d.rec - d.inv);
+        let pct = 50 + (diff / 4000 * 50);
+        pct = Math.max(0, Math.min(100, pct));
+        const bar = document.getElementById('d-bar');
+        bar.style.width = pct + '%';
+        bar.style.background = diff > 0 ? 'var(--v-blue)' : '#444';
+        if(diff >= 2000) bar.style.background = 'var(--v-gold)';
+        const target = 2000 - diff;
+        const msg = target <= 0 ? "★ 有利切断圏内 ★" : `切断まで: ${target}枚`;
+        document.getElementById('diff-status').innerText = msg;
+        document.getElementById('diff-status').style.color = target<=0 ? 'var(--v-gold)' : 'var(--v-blue)';
+        updateTotalBal();
+    }
+
+    function updateTotalBal() {
+        let t = 0;
+        for(let i=1; i<=3; i++) { t += ( (parseInt(DB[i].rec)||0) - (parseInt(DB[i].inv)||0) ); }
+        const el = document.getElementById('total-bal');
+        el.innerText = `TOTAL: ${(t>0?"+":"")}${t}枚`;
+        el.style.color = t>=0 ? "var(--v-gold)" : "var(--v-red)";
+    }
+
+    function calcAnl() {
+        const d = DB[cur];
+        d.anl.g = getNum('anl-g');
+        d.anl.cz = getNum('anl-cz');
+        d.anl.at = getNum('anl-at');
+        save();
+
+        let czProb = d.anl.cz > 0 ? (d.anl.g / d.anl.cz).toFixed(0) : 0;
+        let atProb = d.anl.at > 0 ? (d.anl.g / d.anl.at).toFixed(0) : 0;
+
+        const elCz = document.getElementById('res-cz-prob');
+        elCz.innerText = czProb > 0 ? `1/${czProb}` : "--";
+        elCz.style.color = (czProb > 0 && czProb <= 260) ? "var(--v-gold)" : "#fff";
+
+        const elAt = document.getElementById('res-at-prob');
+        elAt.innerText = atProb > 0 ? `1/${atProb}` : "--";
+        elAt.style.color = (atProb > 0 && atProb <= 400) ? "var(--v-gold)" : "#fff";
+    }
+
+    function cnt(k) { DB[cur].cnt[k]++; save(); render(); updateEx(); }
+    function resetCnt() { if(confirm("カウンターをリセット？")){DB[cur].cnt={pur:0,sil:0,gol:0,leak:0,lie:0,mag4:0}; save(); render();} }
+    function updateEx() {
+        const c=DB[cur].cnt; let s="--";
+        if(c.gol>0||c.lie>0) s="設定6濃厚"; else if(c.sil>0) s="設定4以上"; else if(c.pur>0||c.mag4>0) s="高設定挙動";
+        document.getElementById('set-ex').innerText = s;
+    }
+
+    function saveMemo() {
+        DB[cur].memo = document.getElementById('mac-memo').value;
+        save();
+    }
+    
+    function addMmz(w) { const m=DB[cur].mmz; if(m.length>=5)m.shift(); m.push(w); save(); renderMmz(); }
+    function renderMmz() {
+        const m=DB[cur].mmz; const d=document.getElementById('mmz-hist'); d.innerHTML=""; let w=0;
+        m.forEach(x=>{ if(x)w++; d.innerHTML+=`<div style="width:30px;height:30px;background:${x?'var(--v-blue)':'#333'};color:${x?'#000':'#666'};display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:bold;font-size:0.7rem;">${x?'R':'単'}</div>`; });
+        let t="データ不足", c="#fff";
+        if(m.length>=3){ if(w==0){t="ミミズ濃厚";c="var(--v-red)";} else if(w==m.length){t="通常/豪運";c="var(--v-blue)";} else{t="通常挙動?";} }
+        document.getElementById('mmz-res').innerText="判定: "+t; document.getElementById('mmz-res').style.color=c;
+    }
+
+    // === HALL MONITOR (SAFE) ===
+    function updateHallMonitor() {
+        const tbody = document.getElementById('hall-monitor-body');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        for(let i=1; i<=3; i++) {
+            const d = DB[i];
+            const diff = (parseInt(d.rec)||0) - (parseInt(d.inv)||0);
+            const tr = document.createElement('tr');
+            if(i === cur) tr.classList.add('hall-row-active');
+            let g = d.g_lcd || d.g_real || 0;
+            let r = d.rank || '--';
+            tr.innerHTML = `<td>${i}</td><td>${g}G</td><td style="font-weight:bold; color:${getRankColor(r)}">${r}</td><td>${diff}</td>`;
+            tbody.appendChild(tr);
+        }
+    }
+    function getRankColor(r) {
+        if(!r || r==='--') return '#888';
+        if(r.includes('S')) return '#d500f9';
+        if(r.includes('A')) return 'var(--v-blue)';
+        if(r.includes('B')) return 'var(--v-gold)';
+        return '#888';
+    }
+
+    function copyData() {
+        const d = DB[cur];
+        let txt = `【台${cur} データ】\n`;
+        let g = d.g_lcd || d.g_real || 0;
+        txt += `G数:${g} ${d.cyc}周 ${d.thru}スルー\n`;
+        txt += `判別:紫${d.cnt.pur} 銀${d.cnt.sil} 金${d.cnt.gol}\n`;
+        const diff = (parseInt(d.rec)||0) - (parseInt(d.inv)||0);
+        txt += `差枚:${diff>0?"+":""}${diff}枚`;
+        navigator.clipboard.writeText(txt).then(() => { alert("コピーしました"); });
+    }
+    
+    function openSnsCard() {
+        document.getElementById('sns-rank-disp').innerText = document.getElementById('r-rank').innerText;
+        document.getElementById('sns-rank-disp').style.color = document.getElementById('r-rank').style.color;
+        document.getElementById('sns-msg-disp').innerText = document.getElementById('r-msg').innerText;
+        document.getElementById('sns-act-disp').innerText = document.getElementById('r-act').innerText;
+        document.getElementById('sns-modal').style.display = 'flex';
+    }
+    function closeSns() { document.getElementById('sns-modal').style.display = 'none'; }
+</script>
+</body>
+</html>
